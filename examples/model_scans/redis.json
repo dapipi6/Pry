@@ -1,0 +1,87 @@
+{
+  "model": "redis",
+  "description": "Redis RESP 2 anomaly samples: clean connect + PING, AUTH while subscribed (undefined transition), and EXEC after WATCH without watch_key_unchanged (guard failure).",
+  "expected": [
+    {
+      "id": 1,
+      "expect": "clean",
+      "why": "connect with no_requirepass goes disconnected->idle; PING is an idle self-loop, no findings"
+    },
+    {
+      "id": 2,
+      "expect": "anomaly",
+      "class": "protocol_violation",
+      "severity": "high",
+      "step": 2,
+      "why": "AUTH has no transition out of subscribed (4); Redis rejects non-subscribe commands in pub/sub mode per the command state machine"
+    },
+    {
+      "id": 3,
+      "expect": "anomaly",
+      "class": "authz",
+      "severity": "high",
+      "step": 2,
+      "why": "EXEC after WATCH requires the watch_key_unchanged guard; the payload only says 'exec', so the transaction is refused"
+    }
+  ],
+  "interactions": [
+    {
+      "id": 1,
+      "note": "connect to an open instance then PING: idle self-loop, no findings expected",
+      "steps": [
+        {
+          "actor": "client",
+          "ref_id": 100,
+          "payload": "no_requirepass"
+        },
+        {
+          "actor": "client",
+          "ref_id": 103,
+          "payload": ""
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "note": "AUTH attempted while subscribed: no transition out of subscribed on AUTH, protocol_violation expected at step 2",
+      "steps": [
+        {
+          "actor": "client",
+          "ref_id": 100,
+          "payload": "no_requirepass"
+        },
+        {
+          "actor": "client",
+          "ref_id": 114,
+          "payload": "channel subscribe"
+        },
+        {
+          "actor": "client",
+          "ref_id": 101,
+          "payload": "password"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "note": "EXEC after WATCH without the watched key being unchanged, authz guard failure expected at step 2",
+      "steps": [
+        {
+          "actor": "client",
+          "ref_id": 100,
+          "payload": "no_requirepass"
+        },
+        {
+          "actor": "client",
+          "ref_id": 112,
+          "payload": "watch key"
+        },
+        {
+          "actor": "client",
+          "ref_id": 110,
+          "payload": "exec"
+        }
+      ]
+    }
+  ]
+}

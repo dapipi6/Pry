@@ -1,0 +1,12 @@
+[package]
+name = "pry-ffi"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "pry_ffi"
+crate-type = ["cdylib", "staticlib", "rlib"]
+
+[dependencies]
+pry-core = { path = "../pry-core" }
+serde_json = "1.0"

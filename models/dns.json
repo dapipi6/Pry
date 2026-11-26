@@ -1,0 +1,46 @@
+{
+  "name": "dns",
+  "version": "rfc6891",
+  "max_payload": 4096,
+  "states": [
+    {"id": 0, "label": "idle", "terminal": false},
+    {"id": 1, "label": "query_sent", "terminal": false},
+    {"id": 2, "label": "response", "terminal": false},
+    {"id": 3, "label": "zone_transfer", "terminal": false},
+    {"id": 4, "label": "error", "terminal": false},
+    {"id": 5, "label": "complete", "terminal": true}
+  ],
+  "actions": [
+    {"id": 100, "label": "query_a", "fields": ["qname", "qtype", "qclass", "rd", "ad"]},
+    {"id": 101, "label": "query_ptr", "fields": ["qname", "qtype"]},
+    {"id": 102, "label": "query_cname", "fields": ["qname"]},
+    {"id": 103, "label": "query_mx", "fields": ["qname"]},
+    {"id": 104, "label": "query_soa", "fields": ["qname"]},
+    {"id": 105, "label": "query_axfr", "fields": ["zone"]},
+    {"id": 106, "label": "query_ixfr", "fields": ["serial"]},
+    {"id": 107, "label": "response_answer", "fields": ["rcode", "ancount"]},
+    {"id": 108, "label": "response_referral", "fields": ["rcode", "nscount"]},
+    {"id": 109, "label": "response_nodata", "fields": ["rcode"]},
+    {"id": 110, "label": "response_axfr_chunk", "fields": ["serial", "serial_end"]},
+    {"id": 111, "label": "response_error", "fields": ["rcode"]}
+  ],
+  "rules": [
+    {"from": 0, "to": 1, "trigger": 100, "actor": "client", "guard": null},
+    {"from": 0, "to": 1, "trigger": 101, "actor": "client", "guard": null},
+    {"from": 0, "to": 1, "trigger": 102, "actor": "client", "guard": null},
+    {"from": 0, "to": 1, "trigger": 103, "actor": "client", "guard": null},
+    {"from": 0, "to": 1, "trigger": 104, "actor": "client", "guard": null},
+    {"from": 0, "to": 3, "trigger": 105, "actor": "client", "guard": "auth_zone"},
+    {"from": 0, "to": 3, "trigger": 106, "actor": "client", "guard": "auth_zone"},
+    {"from": 1, "to": 2, "trigger": 107, "actor": "server", "guard": "rcode_noerror"},
+    {"from": 1, "to": 5, "trigger": 107, "actor": "client", "guard": "ancount_gt_0"},
+    {"from": 1, "to": 5, "trigger": 108, "actor": "client", "guard": "follow_ns"},
+    {"from": 1, "to": 5, "trigger": 109, "actor": "client", "guard": null},
+    {"from": 1, "to": 4, "trigger": 111, "actor": "server", "guard": "rcode_gt_3"},
+    {"from": 1, "to": 4, "trigger": 111, "actor": "client", "guard": "rcode_servfail"},
+    {"from": 3, "to": 3, "trigger": 110, "actor": "server", "guard": "serial_seq"},
+    {"from": 3, "to": 5, "trigger": 110, "actor": "server", "guard": "final_serial"},
+    {"from": 4, "to": 5, "trigger": 100, "actor": "client", "guard": "retry"},
+    {"from": 4, "to": 5, "trigger": 109, "actor": "client", "guard": null}
+  ]
+}

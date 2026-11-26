@@ -1,0 +1,357 @@
+{
+  "pack": "pry.threat_intel.attck",
+  "version": "2026.11",
+  "source": "MITRE ATT&CK public technique matrix (attack.mitre.org)",
+  "techniques": [
+    {
+      "id": "T1055",
+      "name": "Process Injection",
+      "tactic": "defense-evasion",
+      "apis": [
+        "CreateRemoteThread",
+        "VirtualAllocEx",
+        "VirtualProtect",
+        "WriteProcessMemory",
+        "ReadProcessMemory",
+        "NtUnmapViewOfSection",
+        "NtMapViewOfSection",
+        "NtQueueApcThread",
+        "NtWriteVirtualMemory",
+        "SetWindowsHookEx",
+        "LoadLibraryA",
+        "LoadLibraryW",
+        "RtlCreateUserProcess"
+      ],
+      "description": "Inject code into a running process via thread creation, memory mapping, or DLL loading"
+    },
+    {
+      "id": "T1059",
+      "name": "Command and Scripting Interpreter",
+      "tactic": "execution",
+      "apis": [
+        "CreateProcessA",
+        "CreateProcessW",
+        "ShellExecuteA",
+        "ShellExecuteW",
+        "ShellExecuteExA",
+        "ShellExecuteExW",
+        "WinExec"
+      ],
+      "description": "Execute commands or scripts via cmd, PowerShell, or native interpreters"
+    },
+    {
+      "id": "T1047",
+      "name": "Windows Management Instrumentation",
+      "tactic": "execution",
+      "apis": [
+        "CoInitialize",
+        "CoCreateInstance"
+      ],
+      "description": "Abuse WMI for process execution, lateral movement, and persistence without touching disk"
+    },
+    {
+      "id": "T1071",
+      "name": "Application Layer Protocol",
+      "tactic": "command-and-control",
+      "apis": [
+        "InternetOpen",
+        "InternetConnect",
+        "InternetOpenUrl",
+        "InternetReadFile",
+        "InternetWriteFile",
+        "URLDownloadToFile",
+        "WinHttpOpen",
+        "WinHttpConnect",
+        "WinHttpSendRequest",
+        "WinHttpReceiveResponse",
+        "WinHttpReadData",
+        "WinHttpWriteData",
+        "WSAStartup",
+        "socket",
+        "connect",
+        "send",
+        "recv",
+        "SSL_CTX_new",
+        "SSL_new",
+        "SSL_connect",
+        "SSL_read",
+        "SSL_write"
+      ],
+      "description": "C2 traffic over HTTP, HTTPS, or DNS to blend with legitimate application traffic"
+    },
+    {
+      "id": "T1105",
+      "name": "Ingress Tool Transfer",
+      "tactic": "command-and-control",
+      "apis": [
+        "InternetDownloadFile",
+        "URLDownloadToFile",
+        "WinHttpOpen",
+        "WinHttpConnect",
+        "WinHttpSendRequest",
+        "WinHttpReceiveResponse",
+        "WinHttpReadData",
+        "CopyFileEx"
+      ],
+      "description": "Download tools and payloads from remote servers to the target system"
+    },
+    {
+      "id": "T1029",
+      "name": "Scheduled Transfer",
+      "tactic": "command-and-control",
+      "apis": [
+        "SetTimer",
+        "CreateTimerQueueTimer",
+        "TimeSetEvent",
+        "NtCreateTimer",
+        "CreateWaitableTimer"
+      ],
+      "description": "Time-based C2 beaconing with jitter to avoid pattern detection"
+    },
+    {
+      "id": "T1090",
+      "name": "Proxy",
+      "tactic": "command-and-control",
+      "apis": [
+        "InternetOpen",
+        "InternetConnect",
+        "InternetOption",
+        "WSAStartup",
+        "socket",
+        "connect",
+        "send",
+        "recv"
+      ],
+      "description": "Use proxy infrastructure to obscure C2 traffic source"
+    },
+    {
+      "id": "T1571",
+      "name": "Non-Standard Port",
+      "tactic": "command-and-control",
+      "apis": [
+        "socket",
+        "connect",
+        "bind",
+        "listen",
+        "accept"
+      ],
+      "description": "C2 on non-standard ports to evade port-based filtering"
+    },
+    {
+      "id": "T1106",
+      "name": "Native API",
+      "tactic": "command-and-control",
+      "apis": [
+        "NtCreateFile",
+        "NtOpenFile",
+        "NtReadFile",
+        "NtWriteFile",
+        "NtCreateProcess",
+        "NtCreateThread",
+        "NtUnmapViewOfSection",
+        "NtMapViewOfSection",
+        "ZwCreateFile",
+        "ZwOpenFile",
+        "ZwReadFile",
+        "ZwWriteFile",
+        "ZwCreateProcess",
+        "ZwCreateThread"
+      ],
+      "description": "Use undocumented or low-level Windows APIs to avoid standard API monitoring"
+    },
+    {
+      "id": "T1546",
+      "name": "Event Triggered Execution",
+      "tactic": "persistence",
+      "apis": [
+        "SetWindowsHookEx",
+        "RegisterServiceProcess",
+        "SvcCtrlHandler",
+        "SetServiceStatus",
+        "CreateService",
+        "OpenService",
+        "StartService",
+        "CreateEvent",
+        "WaitForSingleObject",
+        "MsgWaitForMultipleObjects"
+      ],
+      "description": "Execute code when specific system events trigger (logon, file access, service start)"
+    },
+    {
+      "id": "T1548",
+      "name": "Abuse Elevation",
+      "tactic": "privilege-escalation",
+      "apis": [
+        "AdjustTokenPrivileges",
+        "OpenProcessToken",
+        "LookupPrivilegeValue",
+        "SetTokenInformation",
+        "CreateService",
+        "OpenService",
+        "StartService"
+      ],
+      "description": "Exploit privilege misconfigurations or use legitimate admin APIs to escalate"
+    },
+    {
+      "id": "T1003",
+      "name": "OS Credential Dumping",
+      "tactic": "credential-access",
+      "apis": [
+        "ReadProcessMemory",
+        "VirtualQueryEx",
+        "VirtualQuery",
+        "NtOpenProcess",
+        "NtReadVirtualMemory",
+        "ZwOpenProcess",
+        "ZwReadVirtualMemory"
+      ],
+      "description": "Extract credentials from LSASS, SAM, NTDS, or Kerberos tickets"
+    },
+    {
+      "id": "T1558",
+      "name": "Steal or Forge Authentication Material",
+      "tactic": "credential-access",
+      "apis": [
+        "LsaCallAuthenticationPackage",
+        "LsaDeregisterLogonProcess",
+        "LsaRegisterLogonProcess",
+        "LsaUnregisterLogonProcess",
+        "CredEnumerate",
+        "CredRead",
+        "CredWrite",
+        "CredFree",
+        "CredFreeEx"
+      ],
+      "description": "Steal Kerberos tickets, credentials, or forge authentication tokens"
+    },
+    {
+      "id": "T1078",
+      "name": "Valid Accounts",
+      "tactic": "initial-access",
+      "apis": [
+        "LogonUser",
+        "LogonUserEx",
+        "CreateLocalUser",
+        "CreateUser",
+        "NetUserAdd",
+        "NetUserEnum",
+        "NetUserGetInfo",
+        "NetUserSetInfo",
+        "NetUserDel"
+      ],
+      "description": "Use legitimate accounts (domain, local, cloud, service) for initial access"
+    },
+    {
+      "id": "T1027",
+      "name": "Obfuscated Files or Information",
+      "tactic": "defense-evasion",
+      "apis": [
+        "CryptDecrypt",
+        "CryptDecryptEx",
+        "BCryptDecrypt",
+        "BCryptDestroyKey",
+        "BCryptDestroyHash",
+        "BCryptGenerateSymmetricKey"
+      ],
+      "description": "Store or transmit data in obfuscated or encrypted form to evade detection"
+    },
+    {
+      "id": "T1140",
+      "name": "Deobfuscate or Decode Data or Files",
+      "tactic": "defense-evasion",
+      "apis": [
+        "CryptDecrypt",
+        "CryptDecryptEx",
+        "BCryptDecrypt",
+        "BCryptDestroyKey",
+        "BCryptDestroyHash",
+        "BCryptGenerateSymmetricKey"
+      ],
+      "description": "Runtime deobfuscation or decoding of data and files"
+    },
+    {
+      "id": "T1573",
+      "name": "Encrypted Channel",
+      "tactic": "command-and-control",
+      "apis": [
+        "SSL_CTX_new",
+        "SSL_new",
+        "SSL_connect",
+        "SSL_read",
+        "SSL_write",
+        "SSL_shutdown",
+        "SSL_free",
+        "SSL_CTX_free",
+        "EVP_Encrypt",
+        "EVP_Decrypt",
+        "EVP_EncryptInit",
+        "EVP_DecryptInit",
+        "BCryptEncrypt",
+        "BCryptDecrypt",
+        "BCryptGenerateSymmetricKey"
+      ],
+      "description": "Establish encrypted C2 channels to evade traffic inspection"
+    },
+    {
+      "id": "T1570",
+      "name": "Protocol Tunneling",
+      "tactic": "command-and-control",
+      "apis": [
+        "SSL_CTX_new",
+        "SSL_new",
+        "SSL_connect",
+        "SSL_read",
+        "SSL_write",
+        "socket",
+        "connect",
+        "send",
+        "recv"
+      ],
+      "description": "Tunnel C2 traffic through legitimate protocol encapsulation"
+    },
+    {
+      "id": "T1068",
+      "name": "Exploitation for Privilege Escalation",
+      "tactic": "privilege-escalation",
+      "apis": [
+        "AdjustTokenPrivileges",
+        "OpenProcessToken",
+        "LookupPrivilegeValue",
+        "SetTokenInformation",
+        "CreateService",
+        "OpenService",
+        "StartService",
+        "SeDebugPrivilege",
+        "SeBackupPrivilege",
+        "SeRestorePrivilege",
+        "SeTakeOwnershipPrivilege",
+        "SeTcbPrivilege"
+      ],
+      "description": "Exploit vulnerabilities to escalate privileges beyond current level"
+    },
+    {
+      "id": "T1021",
+      "name": "Remote Services",
+      "tactic": "lateral-movement",
+      "apis": [
+        "WNetAddConnection2",
+        "WNetAddConnection2W",
+        "WNetAddConnection",
+        "WNetAddConnectionW",
+        "NetUseEnum",
+        "NetUseAdd",
+        "NetUseAddW",
+        "NetUseGetInfo",
+        "NetUseGetInfoW",
+        "NetUseSetInfo",
+        "NetUseSetInfoW",
+        "NetUseDelete",
+        "NetUseDeleteW",
+        "WNetCancelConnection",
+        "WNetCancelConnection2",
+        "WNetCancelConnection2W"
+      ],
+      "description": "Lateral movement via SMB, RDP, WinRM, or other remote service protocols"
+    }
+  ]
+}

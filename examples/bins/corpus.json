@@ -1,0 +1,13 @@
+{
+  "corpus": "pry reverse-engineering test samples",
+  "note": "real parseable binary structures feeding the reverse pipeline",
+  "files": {
+    "pe_shell.bin": "minimal PE with DOS stub + int3 pad + ret",
+    "elf_stub.bin": "ELF64 x86-64 header stub",
+    "high_entropy.bin": "1024-byte random shellcode-style blob",
+    "clean_program.bin": "PE with a normal import table (LoadLibrary/GetModuleHandle/GetProcAddress)",
+    "dropper_mal.bin": "PE dropper with a malicious import table (process injection + service persistence APIs)",
+    "xor_stub.bin": "self-decrypting XOR stub (mov/loop/xor byte [eax]) for the bounded dynamic unpacker; decrypts hidden kernel32 imports in-place",
+    "probe_pe.bin": "PE with an anti-analysis probe at the entry point (CPUID + IAT call to kernel32!GetProcAddress); exercises the dynamic unpacker's probe-observation and import-table resolution (real API name, labeled-synthetic return values)"
+  }
+}

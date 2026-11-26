@@ -1,0 +1,27 @@
+[
+  {
+    "sample": "a.exe",
+    "interaction": {
+      "id": 1,
+      "steps": [
+        { "actor": "client", "ref_id": 10, "payload": "calc.exe" }
+      ]
+    },
+    "probe_hits": [
+      { "vector": "cpu_id_virt", "evaded": true, "detail": "cpuid leaf 1 bit 31 masked" },
+      { "vector": "clock_drift", "evaded": true, "detail": "frozen clock stable" }
+    ]
+  },
+  {
+    "sample": "b.exe",
+    "interaction": {
+      "id": 2,
+      "steps": [
+        { "actor": "client", "ref_id": 11, "payload": "10.0.0.5" }
+      ]
+    },
+    "probe_hits": [
+      { "vector": "mac_vendor", "evaded": false, "detail": "vmware OUI prefix detected" }
+    ]
+  }
+]

@@ -1,0 +1,147 @@
+{
+  "pack": "pry.threat_intel.c2_behavior",
+  "version": "2026.11",
+  "source": "publicly documented C2 behavioral indicators from vendor research blogs and OSINT reports",
+  "patterns": [
+    {
+      "id": "dns_tunnel_high_entropy",
+      "name": "DNS Tunneling - High Entropy Subdomain",
+      "severity": "high",
+      "type": "dns",
+      "description": "Subdomain labels with Shannon entropy above 4.5 bits/char indicate data exfiltration via DNS. Legitimate DNS labels average 2.8-3.5 bits/char.",
+      "threshold": 4.5,
+      "unit": "bits_per_char",
+      "mitre_refs": ["T1071.004", "T1048.003"]
+    },
+    {
+      "id": "dns_tunnel_long_label",
+      "name": "DNS Tunneling - Long Subdomain Label",
+      "severity": "high",
+      "type": "dns",
+      "description": "Single DNS label exceeding 255 characters or subdomain depth greater than 6 levels indicates tunneling infrastructure.",
+      "threshold": 6,
+      "unit": "subdomain_depth",
+      "mitre_refs": ["T1071.004"]
+    },
+    {
+      "id": "http_beacon_periodic",
+      "name": "HTTP Beaconing - Periodic Requests",
+      "severity": "medium",
+      "type": "http",
+      "description": "HTTP requests at consistent intervals (CV < 0.1) with fixed User-Agent string indicate C2 beaconing. Legitimate web traffic has CV > 0.3 between requests.",
+      "threshold": 0.1,
+      "unit": "coefficient_of_variation",
+      "mitre_refs": ["T1071.001", "T1105"]
+    },
+    {
+      "id": "http_unusual_user_agent",
+      "name": "HTTP C2 - Unusual User-Agent",
+      "severity": "medium",
+      "type": "http",
+      "description": "User-Agent strings that are empty, single-character, or contain known C2 framework identifiers (e.g., 'python-requests/2.x' for script-based C2) are behavioral red flags.",
+      "threshold": 0,
+      "unit": "user_agent_length_lt",
+      "mitre_refs": ["T1071.001", "T1573"]
+    },
+    {
+      "id": "tls_ja3_known_c2",
+      "name": "TLS C2 - JA3 Fingerprint",
+      "severity": "high",
+      "type": "tls",
+      "description": "JA3 fingerprints matching known C2 framework TLS client stacks. Cobalt Strike default JA3: 72a50adcc95c5cf8b112d89a4869f757. Sliver JA3: 72a50adcc95c5cf8b112d89a4869f757 (same default Go stack).",
+      "threshold": 0,
+      "unit": "ja3_hash_match",
+      "mitre_refs": ["T1573", "T1570"]
+    },
+    {
+      "id": "icmp_tunnel",
+      "name": "ICMP Tunneling",
+      "severity": "critical",
+      "type": "icmp",
+      "description": "ICMP Echo requests with payloads exceeding 64 bytes or with non-standard ICMP types (types 6, 12, 13, 15, 17) indicate data exfiltration via ICMP.",
+      "threshold": 64,
+      "unit": "icmp_payload_bytes_gt",
+      "mitre_refs": ["T1071.005", "T1572"]
+    },
+    {
+      "id": "outbound_dns_anomaly_volume",
+      "name": "Outbound DNS - Anomalous Volume",
+      "severity": "high",
+      "type": "dns",
+      "description": "Sustained outbound DNS query rate exceeding 100 qps from a single host without corresponding inbound traffic indicates DGA or C2 beaconing.",
+      "threshold": 100,
+      "unit": "queries_per_second",
+      "mitre_refs": ["T1571", "T1105"]
+    },
+    {
+      "id": "port_scan_sequential",
+      "name": "Port Scan - Sequential",
+      "severity": "medium",
+      "type": "tcp",
+      "description": "TCP SYN packets to 20+ ports within 10 seconds from a single source indicates reconnaissance or C2 port probing.",
+      "threshold": 20,
+      "unit": "ports_per_10s",
+      "mitre_refs": ["T1046", "T1595.002"]
+    },
+    {
+      "id": "wmi_execution_no_disk",
+      "name": "WMI Execution - No Disk Artifact",
+      "severity": "critical",
+      "type": "wmi",
+      "description": "Process creation via WMI (Win32_Process.Create) without corresponding CreateProcess API call or disk write indicates fileless execution.",
+      "threshold": 0,
+      "unit": "create_process_absent",
+      "mitre_refs": ["T1047", "T1059.004"]
+    },
+    {
+      "id": "registry_run_persistence",
+      "name": "Registry Run Key Persistence",
+      "severity": "high",
+      "type": "registry",
+      "description": "Write to HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run or HKLM equivalent without user interaction indicates persistence.",
+      "threshold": 0,
+      "unit": "run_key_write",
+      "mitre_refs": ["T1547.001"]
+    },
+    {
+      "id": "lsass_access",
+      "name": "LSASS Access - Credential Dumping",
+      "severity": "critical",
+      "type": "process",
+      "description": "OpenProcess to LSASS.exe (PID from Get-Process) followed by ReadProcessMemory or VirtualAllocEx indicates credential theft.",
+      "threshold": 0,
+      "unit": "lsass_read_attempt",
+      "mitre_refs": ["T1003.001"]
+    },
+    {
+      "id": "scheduled_task_anomaly",
+      "name": "Scheduled Task - Anomalous Creation",
+      "severity": "high",
+      "type": "task",
+      "description": "schtasks /create with /RU SYSTEM or /RU Administrators and a command referencing network path or encoded payload indicates persistence or lateral movement.",
+      "threshold": 0,
+      "unit": "system_task_with_network",
+      "mitre_refs": ["T1053.005", "T1055"]
+    },
+    {
+      "id": "service_creation_anomaly",
+      "name": "Service Creation - Anomalous",
+      "severity": "critical",
+      "type": "service",
+      "description": "CreateService with binary path to %TEMP%, %APPDATA%, or %WINDIR%\\system32\\drivers\\ without signed certificate indicates malicious service persistence.",
+      "threshold": 0,
+      "unit": "unsigned_service_from_temp",
+      "mitre_refs": ["T1543.003"]
+    },
+    {
+      "id": "psExec_style_remote",
+      "name": "PsExec-Style Remote Execution",
+      "severity": "critical",
+      "type": "smb",
+      "description": "SMB pipe to \\ADMIN$ or \\PIPE\\psexesvc combined with service creation on remote host indicates PsExec-style lateral movement.",
+      "threshold": 0,
+      "unit": "smb_pipe_service_combo",
+      "mitre_refs": ["T1021.002", "T1570"]
+    }
+  ]
+}

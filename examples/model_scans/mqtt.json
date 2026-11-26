@@ -1,0 +1,140 @@
+{
+  "model": "mqtt",
+  "description": "MQTT 5.0 anomaly samples: clean CONNECT + CONNACK, PUBLISH before CONNECT (undefined transition), a CONNACK reason matching no guard (guard failure), PINGREQ while connecting (undefined transition), and a complete QoS 2 flow that trips the non-terminating reachability marker because MQTT defines no terminal state.",
+  "expected": [
+    {
+      "id": 1,
+      "expect": "clean",
+      "why": "CONNECT (100) disconnected->connecting; CONNACK (101) with reason_accept in the payload resolves the multi-guard CONNACK set to connected; two steps, nothing flagged"
+    },
+    {
+      "id": 2,
+      "expect": "anomaly",
+      "class": "protocol_violation",
+      "severity": "high",
+      "step": 0,
+      "why": "PUBLISH has no transition out of disconnected (0): MQTT 5.0 s3.1 requires the session to be established before any PUBLISH"
+    },
+    {
+      "id": 3,
+      "expect": "anomaly",
+      "class": "authz",
+      "severity": "high",
+      "step": 1,
+      "why": "CONNACK (101) has three guard variants (reason_accept, session_present, reason_reject); a reason matching none of them is rejected as a guard failure"
+    },
+    {
+      "id": 4,
+      "expect": "anomaly",
+      "class": "protocol_violation",
+      "severity": "high",
+      "step": 1,
+      "why": "PINGREQ has no transition out of connecting (1); keep-alive packets are only legal in a connected session"
+    },
+    {
+      "id": 5,
+      "expect": "anomaly",
+      "class": "state_reachability",
+      "severity": "medium",
+      "step": 5,
+      "why": "the full QoS 2 flow is every transition valid (CONNECT, CONNACK accept, PUBLISH qos2, PUBREC, PUBREL, PUBCOMP), but MQTT 5.0 defines no terminal state, so the engine's non-terminating reachability marker fires on the final step"
+    }
+  ],
+  "interactions": [
+    {
+      "id": 1,
+      "note": "CONNECT then accepted CONNACK: reaches connected, no findings expected",
+      "steps": [
+        {
+          "actor": "client",
+          "ref_id": 100,
+          "payload": "connect client_id"
+        },
+        {
+          "actor": "server",
+          "ref_id": 101,
+          "payload": "reason_accept"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "note": "PUBLISH before CONNECT: no publish transition out of disconnected, protocol_violation expected at step 0",
+      "steps": [
+        {
+          "actor": "client",
+          "ref_id": 102,
+          "payload": "publish topic qos0"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "note": "CONNACK whose reason matches none of accept, session_present, or reason_reject, authz guard failure expected at step 1",
+      "steps": [
+        {
+          "actor": "client",
+          "ref_id": 100,
+          "payload": "connect client_id"
+        },
+        {
+          "actor": "server",
+          "ref_id": 101,
+          "payload": "CONNACK rejected by broker"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "note": "PINGREQ sent while still connecting: no ping transition out of connecting, protocol_violation expected at step 1",
+      "steps": [
+        {
+          "actor": "client",
+          "ref_id": 100,
+          "payload": "connect client_id"
+        },
+        {
+          "actor": "client",
+          "ref_id": 111,
+          "payload": "ping"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "note": "full QoS 2 publish flow; every transition is valid, but MQTT has no terminal state, so the engine appends its non-terminating state_reachability marker at the final step",
+      "steps": [
+        {
+          "actor": "client",
+          "ref_id": 100,
+          "payload": "connect client_id"
+        },
+        {
+          "actor": "server",
+          "ref_id": 101,
+          "payload": "reason_accept"
+        },
+        {
+          "actor": "client",
+          "ref_id": 102,
+          "payload": "qos_eq_2 publish"
+        },
+        {
+          "actor": "server",
+          "ref_id": 104,
+          "payload": "qos2_rec pubrec"
+        },
+        {
+          "actor": "client",
+          "ref_id": 105,
+          "payload": "qos2_rel pubrel"
+        },
+        {
+          "actor": "server",
+          "ref_id": 106,
+          "payload": "qos2_done pubcomp"
+        }
+      ]
+    }
+  ]
+}
